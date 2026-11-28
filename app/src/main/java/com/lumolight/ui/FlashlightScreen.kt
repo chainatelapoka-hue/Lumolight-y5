@@ -48,6 +48,8 @@ fun FlashlightScreen(
     onOpenScreenLight: () -> Unit,
     onCheckUpdates: () -> Unit,
     checking: Boolean,
+    screenBrightness: Float,
+    onScreenBrightness: (Float) -> Unit,
     vm: FlashlightViewModel = viewModel(),
 ) {
     val context = LocalContext.current
@@ -119,13 +121,27 @@ fun FlashlightScreen(
             colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
         ) {
             Column(Modifier.padding(16.dp)) {
-                Text("Brightness ${(vm.intensity * 100).roundToInt()}%")
-                Slider(
-                    value = vm.intensity,
-                    onValueChange = { vm.changeIntensity(it) },
-                    valueRange = 0.05f..1f,
-                    enabled = vm.torchAvailable,
-                )
+                if (vm.strengthSupported) {
+                    Text("Torch brightness ${(vm.intensity * 100).roundToInt()}%")
+                    Slider(
+                        value = vm.intensity,
+                        onValueChange = { vm.changeIntensity(it) },
+                        valueRange = 0.05f..1f,
+                        enabled = vm.torchAvailable,
+                    )
+                } else {
+                    Text("Screen brightness ${(screenBrightness * 100).roundToInt()}%")
+                    Slider(
+                        value = screenBrightness,
+                        onValueChange = onScreenBrightness,
+                        valueRange = 0.05f..1f,
+                    )
+                    Text(
+                        "এই Android-এ torch আলো কমানো যায় না, তাই স্লাইডারটি স্ক্রিনের উজ্জ্বলতা নিয়ন্ত্রণ করে।",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
             }
         }
 

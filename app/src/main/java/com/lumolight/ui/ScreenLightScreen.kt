@@ -45,33 +45,19 @@ private val LightPresets = listOf(
 )
 
 @Composable
-fun ScreenLightScreen() {
+fun ScreenLightScreen(brightness: Float, onBrightness: (Float) -> Unit) {
     val activity = LocalContext.current.findActivity()
 
-    var brightness by rememberSaveable { mutableFloatStateOf(1f) }
     var presetIndex by rememberSaveable { mutableIntStateOf(0) }
     var showControls by rememberSaveable { mutableStateOf(true) }
     val preset = LightPresets[presetIndex]
     val interaction = remember { MutableInteractionSource() }
 
-    // Keep the screen awake while this tab is visible; restore system brightness on leave.
+    // Keep the screen awake while this tab is visible.
     DisposableEffect(Unit) {
         val window = activity?.window
         window?.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        onDispose {
-            window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-            window?.let { w ->
-                w.attributes = w.attributes.apply {
-                    screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
-                }
-            }
-        }
-    }
-
-    LaunchedEffect(brightness) {
-        activity?.window?.let { w ->
-            w.attributes = w.attributes.apply { screenBrightness = brightness }
-        }
+        onDispose { window?.clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON) }
     }
 
     Box(
@@ -109,7 +95,7 @@ fun ScreenLightScreen() {
                 )
                 Slider(
                     value = brightness,
-                    onValueChange = { brightness = it },
+                    onValueChange = onBrightness,
                     valueRange = 0.05f..1f,
                 )
                 Text(

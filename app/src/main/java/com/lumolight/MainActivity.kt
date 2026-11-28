@@ -1,6 +1,8 @@
 package com.lumolight
 
+import android.os.Build
 import android.os.Bundle
+import android.view.WindowManager
 import androidx.activity.ComponentActivity
 import androidx.activity.compose.setContent
 import androidx.compose.foundation.layout.Box
@@ -19,6 +21,8 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -30,6 +34,7 @@ import androidx.compose.ui.platform.LocalContext
 import com.lumolight.ui.FlashlightScreen
 import com.lumolight.ui.LumoTheme
 import com.lumolight.ui.ScreenLightScreen
+import com.lumolight.ui.findActivity
 import com.lumolight.update.ReleaseInfo
 import com.lumolight.update.UpdateManager
 import kotlinx.coroutines.launch
@@ -57,6 +62,27 @@ fun LumolightApp() {
     var release by remember { mutableStateOf<ReleaseInfo?>(null) }
     var downloadProgress by remember { mutableIntStateOf(-1) } // -1 = idle
     var message by remember { mutableStateOf<String?>(null) }
+
+    // Screen brightness is shared by both tabs. Below Android 13 the flashlight
+    // cannot dim, so the Flashlight slider controls the screen instead.
+    var screenLevel by rememberSaveable { mutableFloatStateOf(1f) }
+    val useScreenBrightness = tab == 1 || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU
+    val activity = context.findActivity()
+    LaunchedEffect(screenLevel, useScreenBrightness) {
+        activity?.window?.let { w ->
+            val level = if (useScreenBrightness) screenLevel else WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+            w.attributes = w.attributes.apply { screenBrightness = level }
+        }
+    }
+    DisposableEffect(Unit) {
+        onDispose {
+            activity?.window?.let { w ->
+                w.attributes = w.attributes.apply {
+                    screenBrightness = WindowManager.LayoutParams.BRIGHTNESS_OVERRIDE_NONE
+                }
+            }
+        }
+    }
 
     fun checkForUpdate(manual: Boolean) {
         scope.launch {
@@ -148,8 +174,13 @@ fun LumolightApp() {
                     onOpenScreenLight = { tab = 1 },
                     onCheckUpdates = { checkForUpdate(manual = true) },
                     checking = checking,
+                    screenBrightness = screenLevel,
+                    onScreenBrightness = { screenLevel = it },
                 )
-                else -> ScreenLightScreen()
+                else -> ScreenLightScreen(
+                    brightness = screenLevel,
+                    onBrightness = { screenLevel = it },
+                )
             }
         }
     }

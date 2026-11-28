@@ -72,8 +72,7 @@ class FlashlightViewModel(app: Application) : AndroidViewModel(app) {
             when {
                 !torchOn -> controller.setTorch(false)
                 strobe -> strobeLoop()
-                strengthSupported || intensity >= 0.99f -> turnOn()
-                else -> pulseLoop()
+                else -> turnOn()
             }
         }
     }
@@ -94,21 +93,6 @@ class FlashlightViewModel(app: Application) : AndroidViewModel(app) {
             delay(half)
             controller.setTorch(false)
             delay(half)
-        }
-    }
-
-    /**
-     * Software dimmer for devices without strength control:
-     * rapid on/off with duty cycle = intensity (100 ms period).
-     */
-    private suspend fun CoroutineScope.pulseLoop() {
-        val period = 100L
-        val onMs = (period * intensity).toLong().coerceIn(5L, period - 5L)
-        while (isActive) {
-            controller.setTorch(true)
-            delay(onMs)
-            controller.setTorch(false)
-            delay(period - onMs)
         }
     }
 
