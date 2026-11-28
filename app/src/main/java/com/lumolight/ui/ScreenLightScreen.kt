@@ -51,6 +51,7 @@ fun ScreenLightScreen() {
     var presetIndex by rememberSaveable { mutableIntStateOf(0) }
     var showControls by rememberSaveable { mutableStateOf(true) }
     val preset = LightPresets[presetIndex]
+    val interaction = remember { MutableInteractionSource() }
 
     // Keep the screen awake while this tab is visible; restore system brightness on leave.
     DisposableEffect(Unit) {
@@ -77,7 +78,7 @@ fun ScreenLightScreen() {
             .fillMaxSize()
             .background(preset.color)
             .clickable(
-                interactionSource = remember { MutableInteractionSource() },
+                interactionSource = interaction,
                 indication = null,
             ) { showControls = !showControls },
     ) {
