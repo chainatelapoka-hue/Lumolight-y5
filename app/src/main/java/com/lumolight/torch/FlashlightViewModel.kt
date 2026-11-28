@@ -44,22 +44,22 @@ class FlashlightViewModel(app: Application) : AndroidViewModel(app) {
 
     private var job: Job? = null
 
-    fun setTorchOn(on: Boolean) {
+    fun requestTorch(on: Boolean) {
         torchOn = on
         restart()
     }
 
-    fun setIntensity(value: Float) {
+    fun changeIntensity(value: Float) {
         intensity = value
         if (torchOn) restart()
     }
 
-    fun setStrobe(on: Boolean) {
+    fun requestStrobe(on: Boolean) {
         strobe = on
         restart()
     }
 
-    fun setStrobeHz(hz: Float) {
+    fun changeStrobeHz(hz: Float) {
         strobeHz = hz
         if (strobe && torchOn) restart()
     }

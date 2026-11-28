@@ -58,7 +58,7 @@ fun FlashlightScreen(
     ) { granted ->
         if (granted) {
             message = null
-            vm.setTorchOn(true)
+            vm.requestTorch(true)
         } else {
             message = "Camera permission is needed to switch the flash on."
         }
@@ -66,12 +66,12 @@ fun FlashlightScreen(
 
     fun toggle() {
         if (vm.torchOn) {
-            vm.setTorchOn(false)
+            vm.requestTorch(false)
             return
         }
         val hasCamera = ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) ==
             PackageManager.PERMISSION_GRANTED
-        if (hasCamera) vm.setTorchOn(true) else permissionLauncher.launch(Manifest.permission.CAMERA)
+        if (hasCamera) vm.requestTorch(true) else permissionLauncher.launch(Manifest.permission.CAMERA)
     }
 
     Column(
@@ -122,7 +122,7 @@ fun FlashlightScreen(
                 Text("Brightness ${(vm.intensity * 100).roundToInt()}%")
                 Slider(
                     value = vm.intensity,
-                    onValueChange = { vm.setIntensity(it) },
+                    onValueChange = { vm.changeIntensity(it) },
                     valueRange = 0.05f..1f,
                     enabled = vm.torchAvailable,
                 )
@@ -142,7 +142,7 @@ fun FlashlightScreen(
                     Text("Strobe")
                     Switch(
                         checked = vm.strobe,
-                        onCheckedChange = { vm.setStrobe(it) },
+                        onCheckedChange = { vm.requestStrobe(it) },
                         enabled = vm.torchAvailable,
                     )
                 }
@@ -150,7 +150,7 @@ fun FlashlightScreen(
                     Text("Speed ${vm.strobeHz.roundToInt()} Hz")
                     Slider(
                         value = vm.strobeHz,
-                        onValueChange = { vm.setStrobeHz(it) },
+                        onValueChange = { vm.changeStrobeHz(it) },
                         valueRange = 1f..10f,
                         steps = 8,
                     )
